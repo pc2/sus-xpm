@@ -1,0 +1,10 @@
+xpm_fifo_axif
+xpm_fifo_axil
+xpm_fifo_axis
+xpm_fifo_sync
+xpm_memory_dpdistram
+xpm_memory_dprom
+xpm_memory_sdpram
+xpm_memory_spram
+xpm_memory_sprom
+xpm_memory_tdpram

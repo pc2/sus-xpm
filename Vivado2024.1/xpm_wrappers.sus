@@ -1,0 +1,1179 @@
+/// Usage:
+///
+/// ```sus
+/// xpm_fifo_sync #(
+///     FIFO_MEMORY_TYPE: "auto",
+///     ECC_MODE: "no_ecc",
+///     SIM_ASSERT_CHK: 0,
+///     EN_SIM_ASSERT_ERR: "warning",
+///     CASCADE_HEIGHT: 0,
+///     FIFO_WRITE_DEPTH: 2048,
+///     WRITE_DATA_WIDTH: 32,
+///     WR_DATA_COUNT_WIDTH: 1,
+///     PROG_FULL_THRESH: 10,
+///     FULL_RESET_VALUE: 0,
+///     USE_ADV_FEATURES: "0707",
+///     READ_MODE: "std",
+///     FIFO_READ_LATENCY: 1,
+///     READ_DATA_WIDTH: WRITE_DATA_WIDTH,
+///     RD_DATA_COUNT_WIDTH: 1,
+///     PROG_EMPTY_THRESH: 10,
+///     DOUT_RESET_VALUE: "0",
+///     WAKEUP_TIME: 0,
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     READ_DATA_WIDTH_A: DATA_WIDTH
+/// ) xpm_fifo_sync_inst
+/// 
+/// bool full = xpm_fifo_sync_inst.full
+/// bool prog_full = xpm_fifo_sync_inst.prog_full
+/// bool[WR_DATA_COUNT_WIDTH] wr_data_count = xpm_fifo_sync_inst.wr_data_count
+/// bool overflow = xpm_fifo_sync_inst.overflow
+/// bool wr_rst_busy = xpm_fifo_sync_inst.wr_rst_busy
+/// bool almost_full = xpm_fifo_sync_inst.almost_full
+/// bool wr_ack = xpm_fifo_sync_inst.wr_ack
+/// bool[READ_DATA_WIDTH_A] dout = xpm_fifo_sync_inst.dout
+/// bool empty = xpm_fifo_sync_inst.empty
+/// bool prog_empty = xpm_fifo_sync_inst.prog_empty
+/// bool[RD_DATA_COUNT_WIDTH] rd_data_count = xpm_fifo_sync_inst.rd_data_count
+/// bool underflow = xpm_fifo_sync_inst.underflow
+/// bool rd_rst_busy = xpm_fifo_sync_inst.rd_rst_busy
+/// bool almost_empty = xpm_fifo_sync_inst.almost_empty
+/// bool data_valid = xpm_fifo_sync_inst.data_valid
+/// bool sbiterr = xpm_fifo_sync_inst.sbiterr
+/// bool dbiterr = xpm_fifo_sync_inst.dbiterr
+/// 
+/// xpm_fifo_sync_inst.injectdbiterr = false
+/// ```
+extern module xpm_fifo_sync #(
+   string FIFO_MEMORY_TYPE,
+   string ECC_MODE,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   string EN_SIM_ASSERT_ERR,
+   int CASCADE_HEIGHT,
+   int FIFO_WRITE_DEPTH,
+   int WRITE_DATA_WIDTH,
+   int WR_DATA_COUNT_WIDTH,
+   int PROG_FULL_THRESH,
+   int FULL_RESET_VALUE,
+   string USE_ADV_FEATURES,
+   string READ_MODE,
+   int FIFO_READ_LATENCY,
+   int READ_DATA_WIDTH,
+   int RD_DATA_COUNT_WIDTH,
+   int PROG_EMPTY_THRESH,
+   string DOUT_RESET_VALUE,
+   int WAKEUP_TIME,
+   int MEMORY_SIZE,
+   int READ_DATA_WIDTH_A
+) {
+    /// Clock signal.
+    domain clka
+    input bool rst'0
+    input bool wr_en'0
+    input bool[WRITE_DATA_WIDTH] din'0
+    output bool full'0
+    output bool prog_full'0
+    output bool[WR_DATA_COUNT_WIDTH] wr_data_count'0
+    output bool overflow'0
+    output bool wr_rst_busy'0
+    output bool almost_full'0
+    output bool wr_ack'0
+    output bool[READ_DATA_WIDTH] dout'0
+    output bool empty'0
+    output bool prog_empty'0
+    output bool[RD_DATA_COUNT_WIDTH] rd_data_count'0
+    output bool underflow'0
+    output bool rd_rst_busy'0
+    output bool almost_empty'0
+    output bool data_valid'0
+    input bool injectdbiterr'0
+    output bool sbiterr'0
+    output bool dbiterr'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// xpm_fifo_axis #(
+///     CLOCKING_MODE: "common_clock",
+///     FIFO_MEMORY_TYPE: "auto",
+///     PACKET_FIFO: "false",
+///     FIFO_DEPTH: 2048,
+///     TDATA_WIDTH: 32,
+///     TID_WIDTH: 1,
+///     TDEST_WIDTH: 1,
+///     TUSER_WIDTH: 1,
+///     SIM_ASSERT_CHK: 0,
+///     EN_SIM_ASSERT_ERR: "warning",
+///     CASCADE_HEIGHT: 0,
+///     ECC_MODE: "no_ecc",
+///     RELATED_CLOCKS: 0,
+///     USE_ADV_FEATURES: "1000",
+///     WR_DATA_COUNT_WIDTH: 1,
+///     RD_DATA_COUNT_WIDTH: 1,
+///     PROG_FULL_THRESH: 10,
+///     PROG_EMPTY_THRESH: 10,
+///     CDC_SYNC_STAGES: 2,
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO))
+/// ) xpm_fifo_axis_inst
+/// 
+/// bool s_axis_tready = xpm_fifo_axis_inst.s_axis_tready
+/// bool[TDATA_WIDTH] m_axis_tdata = xpm_fifo_axis_inst.m_axis_tdata
+/// bool[TDATA_WIDTH/8] m_axis_tstrb = xpm_fifo_axis_inst.m_axis_tstrb
+/// bool[TDATA_WIDTH/8] m_axis_tkeep = xpm_fifo_axis_inst.m_axis_tkeep
+/// bool m_axis_tlast = xpm_fifo_axis_inst.m_axis_tlast
+/// bool[TID_WIDTH] m_axis_tid = xpm_fifo_axis_inst.m_axis_tid
+/// bool[TDEST_WIDTH] m_axis_tdest = xpm_fifo_axis_inst.m_axis_tdest
+/// bool[TUSER_WIDTH] m_axis_tuser = xpm_fifo_axis_inst.m_axis_tuser
+/// bool[WR_DATA_COUNT_WIDTH] wr_data_count_axis = xpm_fifo_axis_inst.wr_data_count_axis
+/// bool almost_full_axis = xpm_fifo_axis_inst.almost_full_axis
+/// bool prog_empty_axis = xpm_fifo_axis_inst.prog_empty_axis
+/// bool[RD_DATA_COUNT_WIDTH] rd_data_count_axis = xpm_fifo_axis_inst.rd_data_count_axis
+/// bool almost_empty_axis = xpm_fifo_axis_inst.almost_empty_axis
+/// bool sbiterr_axis = xpm_fifo_axis_inst.sbiterr_axis
+/// bool dbiterr_axis = xpm_fifo_axis_inst.dbiterr_axis
+/// 
+/// xpm_fifo_axis_inst.injectdbiterr_axis = false
+/// ```
+extern module xpm_fifo_axis #(
+   string CLOCKING_MODE,
+   string FIFO_MEMORY_TYPE,
+   string PACKET_FIFO,
+   int FIFO_DEPTH,
+   int TDATA_WIDTH,
+   int TID_WIDTH,
+   int TDEST_WIDTH,
+   int TUSER_WIDTH,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   string EN_SIM_ASSERT_ERR,
+   int CASCADE_HEIGHT,
+   string ECC_MODE,
+   int RELATED_CLOCKS,
+   string USE_ADV_FEATURES,
+   int WR_DATA_COUNT_WIDTH,
+   int RD_DATA_COUNT_WIDTH,
+   int PROG_FULL_THRESH,
+   int PROG_EMPTY_THRESH,
+   int CDC_SYNC_STAGES,
+   int MEMORY_SIZE
+) {
+    /// Clock signal.
+    domain s_aclk
+    output bool s_axis_tready'0
+    input bool[TDATA_WIDTH] s_axis_tdata'0
+    input bool[TDATA_WIDTH/8] s_axis_tstrb'0
+    input bool[TDATA_WIDTH/8] s_axis_tkeep'0
+    input bool s_axis_tlast'0
+    input bool[TID_WIDTH] s_axis_tid'0
+    input bool[TDEST_WIDTH] s_axis_tdest'0
+    input bool[TUSER_WIDTH] s_axis_tuser'0
+    input bool m_axis_tready'0
+    output bool[TDATA_WIDTH] m_axis_tdata'0
+    output bool[TDATA_WIDTH/8] m_axis_tstrb'0
+    output bool[TDATA_WIDTH/8] m_axis_tkeep'0
+    output bool m_axis_tlast'0
+    output bool[TID_WIDTH] m_axis_tid'0
+    output bool[TDEST_WIDTH] m_axis_tdest'0
+    output bool[TUSER_WIDTH] m_axis_tuser'0
+    output bool[WR_DATA_COUNT_WIDTH] wr_data_count_axis'0
+    output bool almost_full_axis'0
+    output bool prog_empty_axis'0
+    output bool[RD_DATA_COUNT_WIDTH] rd_data_count_axis'0
+    output bool almost_empty_axis'0
+    input bool injectdbiterr_axis'0
+    output bool sbiterr_axis'0
+    output bool dbiterr_axis'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int ADDR_TO = 64
+/// xpm_fifo_axif #(
+///     AXI_ID_WIDTH: 1,
+///     AXI_ADDR_WIDTH: 32,
+///     AXI_DATA_WIDTH: 32,
+///     AXI_LEN_WIDTH: 8,
+///     AXI_ARUSER_WIDTH: 1,
+///     AXI_AWUSER_WIDTH: 1,
+///     AXI_WUSER_WIDTH: 1,
+///     AXI_BUSER_WIDTH: 1,
+///     AXI_RUSER_WIDTH: 1,
+///     CLOCKING_MODE: "common",
+///     SIM_ASSERT_CHK: 0,
+///     EN_SIM_ASSERT_ERR: "warning",
+///     CASCADE_HEIGHT: 0,
+///     CDC_SYNC_STAGES: 2,
+///     EN_RESET_SYNCHRONIZER: 1,
+///     PACKET_FIFO: "false",
+///     FIFO_MEMORY_TYPE_WACH: "lutram",
+///     FIFO_MEMORY_TYPE_WDCH: "bram",
+///     FIFO_MEMORY_TYPE_WRCH: "lutram",
+///     FIFO_MEMORY_TYPE_RACH: "lutram",
+///     FIFO_MEMORY_TYPE_RDCH: "bram",
+///     FIFO_DEPTH_WACH: 16,
+///     FIFO_DEPTH_WDCH: 16,
+///     FIFO_DEPTH_WRCH: 2048,
+///     FIFO_DEPTH_RACH: 16,
+///     FIFO_DEPTH_RDCH: 2048,
+///     ECC_MODE_WDCH: "no_ecc",
+///     ECC_MODE_RDCH: "no_ecc",
+///     USE_ADV_FEATURES_WDCH: "1000",
+///     USE_ADV_FEATURES_RDCH: "1000",
+///     WR_DATA_COUNT_WIDTH_WDCH: 10,
+///     WR_DATA_COUNT_WIDTH_RDCH: 10,
+///     RD_DATA_COUNT_WIDTH_WDCH: 10,
+///     RD_DATA_COUNT_WIDTH_RDCH: 10,
+///     PROG_FULL_THRESH_WDCH: 10,
+///     PROG_FULL_THRESH_RDCH: 10,
+///     PROG_EMPTY_THRESH_WDCH: 10,
+///     PROG_EMPTY_THRESH_RDCH: 10,
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO))
+/// ) xpm_fifo_axif_inst
+/// 
+/// int#(FROM: 0, TO: ADDR_TO) s_axi_awaddr
+/// xpm_fifo_axif_inst.s_axi_awaddr = s_axi_awaddr
+/// bool s_axi_awready = xpm_fifo_axif_inst.s_axi_awready
+/// bool s_axi_wready = xpm_fifo_axif_inst.s_axi_wready
+/// bool[AXI_ID_WIDTH] s_axi_bid = xpm_fifo_axif_inst.s_axi_bid
+/// bool[2] s_axi_bresp = xpm_fifo_axif_inst.s_axi_bresp
+/// bool[AXI_BUSER_WIDTH] s_axi_buser = xpm_fifo_axif_inst.s_axi_buser
+/// bool s_axi_bvalid = xpm_fifo_axif_inst.s_axi_bvalid
+/// int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) m_axi_awaddr = xpm_fifo_axif_inst.m_axi_awaddr
+/// bool[AXI_LEN_WIDTH] m_axi_awlen = xpm_fifo_axif_inst.m_axi_awlen
+/// bool[3] m_axi_awsize = xpm_fifo_axif_inst.m_axi_awsize
+/// bool[2] m_axi_awburst = xpm_fifo_axif_inst.m_axi_awburst
+/// bool[2] m_axi_awlock = xpm_fifo_axif_inst.m_axi_awlock
+/// bool[4] m_axi_awcache = xpm_fifo_axif_inst.m_axi_awcache
+/// bool[3] m_axi_awprot = xpm_fifo_axif_inst.m_axi_awprot
+/// bool[4] m_axi_awqos = xpm_fifo_axif_inst.m_axi_awqos
+/// bool[4] m_axi_awregion = xpm_fifo_axif_inst.m_axi_awregion
+/// bool[AXI_AWUSER_WIDTH] m_axi_awuser = xpm_fifo_axif_inst.m_axi_awuser
+/// bool m_axi_awvalid = xpm_fifo_axif_inst.m_axi_awvalid
+/// bool[AXI_DATA_WIDTH] m_axi_wdata = xpm_fifo_axif_inst.m_axi_wdata
+/// bool[AXI_DATA_WIDTH/8] m_axi_wstrb = xpm_fifo_axif_inst.m_axi_wstrb
+/// bool m_axi_wlast = xpm_fifo_axif_inst.m_axi_wlast
+/// bool[AXI_WUSER_WIDTH] m_axi_wuser = xpm_fifo_axif_inst.m_axi_wuser
+/// bool m_axi_wvalid = xpm_fifo_axif_inst.m_axi_wvalid
+/// bool m_axi_bready = xpm_fifo_axif_inst.m_axi_bready
+/// int#(FROM: 0, TO: ADDR_TO) s_axi_araddr
+/// xpm_fifo_axif_inst.s_axi_araddr = s_axi_araddr
+/// bool s_axi_arready = xpm_fifo_axif_inst.s_axi_arready
+/// bool[AXI_ID_WIDTH] s_axi_rid = xpm_fifo_axif_inst.s_axi_rid
+/// bool[AXI_DATA_WIDTH] s_axi_rdata = xpm_fifo_axif_inst.s_axi_rdata
+/// bool[2] s_axi_rresp = xpm_fifo_axif_inst.s_axi_rresp
+/// bool s_axi_rlast = xpm_fifo_axif_inst.s_axi_rlast
+/// bool[AXI_RUSER_WIDTH] s_axi_ruser = xpm_fifo_axif_inst.s_axi_ruser
+/// bool s_axi_rvalid = xpm_fifo_axif_inst.s_axi_rvalid
+/// int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) m_axi_araddr = xpm_fifo_axif_inst.m_axi_araddr
+/// bool[AXI_LEN_WIDTH] m_axi_arlen = xpm_fifo_axif_inst.m_axi_arlen
+/// bool[3] m_axi_arsize = xpm_fifo_axif_inst.m_axi_arsize
+/// bool[2] m_axi_arburst = xpm_fifo_axif_inst.m_axi_arburst
+/// bool[2] m_axi_arlock = xpm_fifo_axif_inst.m_axi_arlock
+/// bool[4] m_axi_arcache = xpm_fifo_axif_inst.m_axi_arcache
+/// bool[3] m_axi_arprot = xpm_fifo_axif_inst.m_axi_arprot
+/// bool[4] m_axi_arqos = xpm_fifo_axif_inst.m_axi_arqos
+/// bool[4] m_axi_arregion = xpm_fifo_axif_inst.m_axi_arregion
+/// bool[AXI_ARUSER_WIDTH] m_axi_aruser = xpm_fifo_axif_inst.m_axi_aruser
+/// bool m_axi_arvalid = xpm_fifo_axif_inst.m_axi_arvalid
+/// bool m_axi_rready = xpm_fifo_axif_inst.m_axi_rready
+/// bool prog_empty_wdch = xpm_fifo_axif_inst.prog_empty_wdch
+/// bool[WR_DATA_COUNT_WIDTH_WDCH] wr_data_count_wdch = xpm_fifo_axif_inst.wr_data_count_wdch
+/// bool[RD_DATA_COUNT_WIDTH_WDCH] rd_data_count_wdch = xpm_fifo_axif_inst.rd_data_count_wdch
+/// bool prog_full_rdch = xpm_fifo_axif_inst.prog_full_rdch
+/// bool prog_empty_rdch = xpm_fifo_axif_inst.prog_empty_rdch
+/// bool[WR_DATA_COUNT_WIDTH_RDCH] wr_data_count_rdch = xpm_fifo_axif_inst.wr_data_count_rdch
+/// bool[RD_DATA_COUNT_WIDTH_RDCH] rd_data_count_rdch = xpm_fifo_axif_inst.rd_data_count_rdch
+/// bool sbiterr_wdch = xpm_fifo_axif_inst.sbiterr_wdch
+/// bool dbiterr_wdch = xpm_fifo_axif_inst.dbiterr_wdch
+/// bool sbiterr_rdch = xpm_fifo_axif_inst.sbiterr_rdch
+/// bool dbiterr_rdch = xpm_fifo_axif_inst.dbiterr_rdch
+/// 
+/// xpm_fifo_axif_inst.injectdbiterr_wdch = false
+/// xpm_fifo_axif_inst.injectsbiterr_rdch = false
+/// xpm_fifo_axif_inst.injectdbiterr_rdch = false
+/// ```
+extern module xpm_fifo_axif #(
+   int AXI_ID_WIDTH,
+   int AXI_ADDR_WIDTH,
+   int AXI_DATA_WIDTH,
+   int AXI_LEN_WIDTH,
+   int AXI_ARUSER_WIDTH,
+   int AXI_AWUSER_WIDTH,
+   int AXI_WUSER_WIDTH,
+   int AXI_BUSER_WIDTH,
+   int AXI_RUSER_WIDTH,
+   string CLOCKING_MODE,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   string EN_SIM_ASSERT_ERR,
+   int CASCADE_HEIGHT,
+   int CDC_SYNC_STAGES,
+   int EN_RESET_SYNCHRONIZER,
+   string PACKET_FIFO,
+   string FIFO_MEMORY_TYPE_WACH,
+   string FIFO_MEMORY_TYPE_WDCH,
+   string FIFO_MEMORY_TYPE_WRCH,
+   string FIFO_MEMORY_TYPE_RACH,
+   string FIFO_MEMORY_TYPE_RDCH,
+   int FIFO_DEPTH_WACH,
+   int FIFO_DEPTH_WDCH,
+   int FIFO_DEPTH_WRCH,
+   int FIFO_DEPTH_RACH,
+   int FIFO_DEPTH_RDCH,
+   string ECC_MODE_WDCH,
+   string ECC_MODE_RDCH,
+   string USE_ADV_FEATURES_WDCH,
+   string USE_ADV_FEATURES_RDCH,
+   int WR_DATA_COUNT_WIDTH_WDCH,
+   int WR_DATA_COUNT_WIDTH_RDCH,
+   int RD_DATA_COUNT_WIDTH_WDCH,
+   int RD_DATA_COUNT_WIDTH_RDCH,
+   int PROG_FULL_THRESH_WDCH,
+   int PROG_FULL_THRESH_RDCH,
+   int PROG_EMPTY_THRESH_WDCH,
+   int PROG_EMPTY_THRESH_RDCH,
+   int MEMORY_SIZE
+) {
+    /// Clock signal.
+    domain s_aclk
+    input bool s_aresetn'0
+    input int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) s_axi_awaddr'0
+    input bool[AXI_LEN_WIDTH] s_axi_awlen'0
+    input bool[3] s_axi_awsize'0
+    input bool[2] s_axi_awburst'0
+    input bool[2] s_axi_awlock'0
+    input bool[4] s_axi_awcache'0
+    input bool[3] s_axi_awprot'0
+    input bool[4] s_axi_awqos'0
+    input bool[4] s_axi_awregion'0
+    input bool[AXI_AWUSER_WIDTH] s_axi_awuser'0
+    input bool s_axi_awvalid'0
+    output bool s_axi_awready'0
+    input bool[AXI_DATA_WIDTH] s_axi_wdata'0
+    input bool[AXI_DATA_WIDTH/8] s_axi_wstrb'0
+    input bool s_axi_wlast'0
+    input bool[AXI_WUSER_WIDTH] s_axi_wuser'0
+    input bool s_axi_wvalid'0
+    output bool s_axi_wready'0
+    output bool[AXI_ID_WIDTH] s_axi_bid'0
+    output bool[2] s_axi_bresp'0
+    output bool[AXI_BUSER_WIDTH] s_axi_buser'0
+    output bool s_axi_bvalid'0
+    input bool s_axi_bready'0
+    output int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) m_axi_awaddr'0
+    output bool[AXI_LEN_WIDTH] m_axi_awlen'0
+    output bool[3] m_axi_awsize'0
+    output bool[2] m_axi_awburst'0
+    output bool[2] m_axi_awlock'0
+    output bool[4] m_axi_awcache'0
+    output bool[3] m_axi_awprot'0
+    output bool[4] m_axi_awqos'0
+    output bool[4] m_axi_awregion'0
+    output bool[AXI_AWUSER_WIDTH] m_axi_awuser'0
+    output bool m_axi_awvalid'0
+    input bool m_axi_awready'0
+    output bool[AXI_DATA_WIDTH] m_axi_wdata'0
+    output bool[AXI_DATA_WIDTH/8] m_axi_wstrb'0
+    output bool m_axi_wlast'0
+    output bool[AXI_WUSER_WIDTH] m_axi_wuser'0
+    output bool m_axi_wvalid'0
+    input bool m_axi_wready'0
+    input bool[AXI_ID_WIDTH] m_axi_bid'0
+    input bool[2] m_axi_bresp'0
+    input bool[AXI_BUSER_WIDTH] m_axi_buser'0
+    input bool m_axi_bvalid'0
+    output bool m_axi_bready'0
+    input int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) s_axi_araddr'0
+    input bool[AXI_LEN_WIDTH] s_axi_arlen'0
+    input bool[3] s_axi_arsize'0
+    input bool[2] s_axi_arburst'0
+    input bool[2] s_axi_arlock'0
+    input bool[4] s_axi_arcache'0
+    input bool[3] s_axi_arprot'0
+    input bool[4] s_axi_arqos'0
+    input bool[4] s_axi_arregion'0
+    input bool[AXI_ARUSER_WIDTH] s_axi_aruser'0
+    input bool s_axi_arvalid'0
+    output bool s_axi_arready'0
+    output bool[AXI_ID_WIDTH] s_axi_rid'0
+    output bool[AXI_DATA_WIDTH] s_axi_rdata'0
+    output bool[2] s_axi_rresp'0
+    output bool s_axi_rlast'0
+    output bool[AXI_RUSER_WIDTH] s_axi_ruser'0
+    output bool s_axi_rvalid'0
+    input bool s_axi_rready'0
+    output int#(FROM: 0, TO: pow2#(E: AXI_ADDR_WIDTH)) m_axi_araddr'0
+    output bool[AXI_LEN_WIDTH] m_axi_arlen'0
+    output bool[3] m_axi_arsize'0
+    output bool[2] m_axi_arburst'0
+    output bool[2] m_axi_arlock'0
+    output bool[4] m_axi_arcache'0
+    output bool[3] m_axi_arprot'0
+    output bool[4] m_axi_arqos'0
+    output bool[4] m_axi_arregion'0
+    output bool[AXI_ARUSER_WIDTH] m_axi_aruser'0
+    output bool m_axi_arvalid'0
+    input bool m_axi_arready'0
+    input bool[AXI_ID_WIDTH] m_axi_rid'0
+    input bool[AXI_DATA_WIDTH] m_axi_rdata'0
+    input bool[2] m_axi_rresp'0
+    input bool m_axi_rlast'0
+    input bool[AXI_RUSER_WIDTH] m_axi_ruser'0
+    input bool m_axi_rvalid'0
+    output bool m_axi_rready'0
+    output bool prog_empty_wdch'0
+    output bool[WR_DATA_COUNT_WIDTH_WDCH] wr_data_count_wdch'0
+    output bool[RD_DATA_COUNT_WIDTH_WDCH] rd_data_count_wdch'0
+    output bool prog_full_rdch'0
+    output bool prog_empty_rdch'0
+    output bool[WR_DATA_COUNT_WIDTH_RDCH] wr_data_count_rdch'0
+    output bool[RD_DATA_COUNT_WIDTH_RDCH] rd_data_count_rdch'0
+    input bool injectdbiterr_wdch'0
+    output bool sbiterr_wdch'0
+    output bool dbiterr_wdch'0
+    input bool injectsbiterr_rdch'0
+    input bool injectdbiterr_rdch'0
+    output bool sbiterr_rdch'0
+    output bool dbiterr_rdch'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int ADDR_TO = 64
+/// xpm_fifo_axil #(
+///     AXI_ADDR_WIDTH: 32,
+///     AXI_DATA_WIDTH: 32,
+///     CLOCKING_MODE: "common",
+///     SIM_ASSERT_CHK: 0,
+///     EN_SIM_ASSERT_ERR: "warning",
+///     CASCADE_HEIGHT: 0,
+///     CDC_SYNC_STAGES: 2,
+///     EN_RESET_SYNCHRONIZER: 1,
+///     FIFO_MEMORY_TYPE_WACH: "lutram",
+///     FIFO_MEMORY_TYPE_WDCH: "bram",
+///     FIFO_MEMORY_TYPE_WRCH: "lutram",
+///     FIFO_MEMORY_TYPE_RACH: "lutram",
+///     FIFO_MEMORY_TYPE_RDCH: "bram",
+///     FIFO_DEPTH_WACH: 16,
+///     FIFO_DEPTH_WDCH: 16,
+///     FIFO_DEPTH_WRCH: 2048,
+///     FIFO_DEPTH_RACH: 16,
+///     FIFO_DEPTH_RDCH: 2048,
+///     ECC_MODE_WDCH: "no_ecc",
+///     ECC_MODE_RDCH: "no_ecc",
+///     USE_ADV_FEATURES_WDCH: "1000",
+///     USE_ADV_FEATURES_RDCH: "1000",
+///     WR_DATA_COUNT_WIDTH_WDCH: 10,
+///     WR_DATA_COUNT_WIDTH_RDCH: 10,
+///     RD_DATA_COUNT_WIDTH_WDCH: 10,
+///     RD_DATA_COUNT_WIDTH_RDCH: 10,
+///     PROG_FULL_THRESH_WDCH: 10,
+///     PROG_FULL_THRESH_RDCH: 10,
+///     PROG_EMPTY_THRESH_WDCH: 10,
+///     PROG_EMPTY_THRESH_RDCH: 10,
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO))
+/// ) xpm_fifo_axil_inst
+/// 
+/// bool s_axi_awready = xpm_fifo_axil_inst.s_axi_awready
+/// bool s_axi_wready = xpm_fifo_axil_inst.s_axi_wready
+/// bool[2] s_axi_bresp = xpm_fifo_axil_inst.s_axi_bresp
+/// bool s_axi_bvalid = xpm_fifo_axil_inst.s_axi_bvalid
+/// bool[3] m_axi_awprot = xpm_fifo_axil_inst.m_axi_awprot
+/// bool m_axi_awvalid = xpm_fifo_axil_inst.m_axi_awvalid
+/// bool[AXI_DATA_WIDTH] m_axi_wdata = xpm_fifo_axil_inst.m_axi_wdata
+/// bool[AXI_DATA_WIDTH/8] m_axi_wstrb = xpm_fifo_axil_inst.m_axi_wstrb
+/// bool m_axi_wvalid = xpm_fifo_axil_inst.m_axi_wvalid
+/// bool m_axi_bready = xpm_fifo_axil_inst.m_axi_bready
+/// bool s_axi_arready = xpm_fifo_axil_inst.s_axi_arready
+/// bool[AXI_DATA_WIDTH] s_axi_rdata = xpm_fifo_axil_inst.s_axi_rdata
+/// bool[2] s_axi_rresp = xpm_fifo_axil_inst.s_axi_rresp
+/// bool s_axi_rvalid = xpm_fifo_axil_inst.s_axi_rvalid
+/// bool[3] m_axi_arprot = xpm_fifo_axil_inst.m_axi_arprot
+/// bool m_axi_arvalid = xpm_fifo_axil_inst.m_axi_arvalid
+/// bool m_axi_rready = xpm_fifo_axil_inst.m_axi_rready
+/// bool prog_empty_wdch = xpm_fifo_axil_inst.prog_empty_wdch
+/// bool[WR_DATA_COUNT_WIDTH_WDCH] wr_data_count_wdch = xpm_fifo_axil_inst.wr_data_count_wdch
+/// bool[RD_DATA_COUNT_WIDTH_WDCH] rd_data_count_wdch = xpm_fifo_axil_inst.rd_data_count_wdch
+/// bool prog_full_rdch = xpm_fifo_axil_inst.prog_full_rdch
+/// bool prog_empty_rdch = xpm_fifo_axil_inst.prog_empty_rdch
+/// bool[WR_DATA_COUNT_WIDTH_RDCH] wr_data_count_rdch = xpm_fifo_axil_inst.wr_data_count_rdch
+/// bool[RD_DATA_COUNT_WIDTH_RDCH] rd_data_count_rdch = xpm_fifo_axil_inst.rd_data_count_rdch
+/// bool sbiterr_wdch = xpm_fifo_axil_inst.sbiterr_wdch
+/// bool dbiterr_wdch = xpm_fifo_axil_inst.dbiterr_wdch
+/// bool sbiterr_rdch = xpm_fifo_axil_inst.sbiterr_rdch
+/// bool dbiterr_rdch = xpm_fifo_axil_inst.dbiterr_rdch
+/// 
+/// xpm_fifo_axil_inst.injectdbiterr_wdch = false
+/// xpm_fifo_axil_inst.injectsbiterr_rdch = false
+/// xpm_fifo_axil_inst.injectdbiterr_rdch = false
+/// ```
+extern module xpm_fifo_axil #(
+   int AXI_ADDR_WIDTH,
+   int AXI_DATA_WIDTH,
+   string CLOCKING_MODE,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   string EN_SIM_ASSERT_ERR,
+   int CASCADE_HEIGHT,
+   int CDC_SYNC_STAGES,
+   int EN_RESET_SYNCHRONIZER,
+   string FIFO_MEMORY_TYPE_WACH,
+   string FIFO_MEMORY_TYPE_WDCH,
+   string FIFO_MEMORY_TYPE_WRCH,
+   string FIFO_MEMORY_TYPE_RACH,
+   string FIFO_MEMORY_TYPE_RDCH,
+   int FIFO_DEPTH_WACH,
+   int FIFO_DEPTH_WDCH,
+   int FIFO_DEPTH_WRCH,
+   int FIFO_DEPTH_RACH,
+   int FIFO_DEPTH_RDCH,
+   string ECC_MODE_WDCH,
+   string ECC_MODE_RDCH,
+   string USE_ADV_FEATURES_WDCH,
+   string USE_ADV_FEATURES_RDCH,
+   int WR_DATA_COUNT_WIDTH_WDCH,
+   int WR_DATA_COUNT_WIDTH_RDCH,
+   int RD_DATA_COUNT_WIDTH_WDCH,
+   int RD_DATA_COUNT_WIDTH_RDCH,
+   int PROG_FULL_THRESH_WDCH,
+   int PROG_FULL_THRESH_RDCH,
+   int PROG_EMPTY_THRESH_WDCH,
+   int PROG_EMPTY_THRESH_RDCH,
+   int MEMORY_SIZE
+) {
+    /// Clock signal.
+    domain s_aclk
+    input bool s_aresetn'0
+    input bool[3] s_axi_awprot'0
+    input bool s_axi_awvalid'0
+    output bool s_axi_awready'0
+    input bool[AXI_DATA_WIDTH] s_axi_wdata'0
+    input bool[AXI_DATA_WIDTH/8] s_axi_wstrb'0
+    input bool s_axi_wvalid'0
+    output bool s_axi_wready'0
+    output bool[2] s_axi_bresp'0
+    output bool s_axi_bvalid'0
+    input bool s_axi_bready'0
+    output bool[3] m_axi_awprot'0
+    output bool m_axi_awvalid'0
+    input bool m_axi_awready'0
+    output bool[AXI_DATA_WIDTH] m_axi_wdata'0
+    output bool[AXI_DATA_WIDTH/8] m_axi_wstrb'0
+    output bool m_axi_wvalid'0
+    input bool m_axi_wready'0
+    input bool[2] m_axi_bresp'0
+    input bool m_axi_bvalid'0
+    output bool m_axi_bready'0
+    input bool[3] s_axi_arprot'0
+    input bool s_axi_arvalid'0
+    output bool s_axi_arready'0
+    output bool[AXI_DATA_WIDTH] s_axi_rdata'0
+    output bool[2] s_axi_rresp'0
+    output bool s_axi_rvalid'0
+    input bool s_axi_rready'0
+    output bool[3] m_axi_arprot'0
+    output bool m_axi_arvalid'0
+    input bool m_axi_arready'0
+    input bool[AXI_DATA_WIDTH] m_axi_rdata'0
+    input bool[2] m_axi_rresp'0
+    input bool m_axi_rvalid'0
+    output bool m_axi_rready'0
+    output bool prog_empty_wdch'0
+    output bool[WR_DATA_COUNT_WIDTH_WDCH] wr_data_count_wdch'0
+    output bool[RD_DATA_COUNT_WIDTH_WDCH] rd_data_count_wdch'0
+    output bool prog_full_rdch'0
+    output bool prog_empty_rdch'0
+    output bool[WR_DATA_COUNT_WIDTH_RDCH] wr_data_count_rdch'0
+    output bool[RD_DATA_COUNT_WIDTH_RDCH] rd_data_count_rdch'0
+    input bool injectdbiterr_wdch'0
+    output bool sbiterr_wdch'0
+    output bool dbiterr_wdch'0
+    input bool injectsbiterr_rdch'0
+    input bool injectdbiterr_rdch'0
+    output bool sbiterr_rdch'0
+    output bool dbiterr_rdch'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_dpdistram #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     CLOCKING_MODE: "common_clock",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     MESSAGE_CONTROL: 0,
+///     USE_EMBEDDED_CONSTRAINT: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     SIM_ASSERT_CHK: 0,
+///     IGNORE_INIT_SYNTH: 0,
+///     WRITE_DATA_WIDTH_A: 32,
+///     READ_DATA_WIDTH_A: DATA_WIDTH,
+///     BYTE_WRITE_WIDTH_A: WRITE_DATA_WIDTH_A,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     READ_RESET_VALUE_A: "0",
+///     READ_LATENCY_A: 2,
+///     RST_MODE_A: "SYNC",
+///     READ_DATA_WIDTH_B: READ_DATA_WIDTH_A,
+///     ADDR_WIDTH_B: $clog2(MEMORY_SIZE/READ_DATA_WIDTH_B,
+///     READ_RESET_VALUE_B: "0",
+///     READ_LATENCY_B: READ_LATENCY_A,
+///     RST_MODE_B: "SYNC"
+/// ) xpm_memory_dpdistram_inst
+/// 
+/// bool ena
+/// xpm_memory_dpdistram_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_dpdistram_inst.addra = addra
+/// bool[READ_DATA_WIDTH_A] douta = xpm_memory_dpdistram_inst.douta
+/// int#(FROM: 0, TO: ADDR_TO) addrb
+/// xpm_memory_dpdistram_inst.addrb = addrb
+/// bool[READ_DATA_WIDTH_A] doutb = xpm_memory_dpdistram_inst.doutb
+/// 
+/// xpm_memory_dpdistram_inst.rsta = false
+/// xpm_memory_dpdistram_inst.regcea = true
+/// ```
+extern module xpm_memory_dpdistram #(
+   int MEMORY_SIZE,
+   string CLOCKING_MODE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   int MESSAGE_CONTROL,
+   int USE_EMBEDDED_CONSTRAINT,
+   string MEMORY_OPTIMIZATION,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int IGNORE_INIT_SYNTH,
+   int WRITE_DATA_WIDTH_A,
+   int READ_DATA_WIDTH_A,
+   int BYTE_WRITE_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string READ_RESET_VALUE_A,
+   int READ_LATENCY_A,
+   string RST_MODE_A,
+   int READ_DATA_WIDTH_B,
+   int ADDR_WIDTH_B,
+   string READ_RESET_VALUE_B,
+   int READ_LATENCY_B,
+   string RST_MODE_B
+) {
+    /// Clock signal.
+    domain clka
+    input bool rsta'0
+    input bool ena'0
+    input bool regcea'0
+    input bool[(WRITE_DATA_WIDTH_A/BYTE_WRITE_WIDTH_A)] wea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool[WRITE_DATA_WIDTH_A] dina'0
+    output bool[READ_DATA_WIDTH_A] douta'0
+    input bool rstb'0
+    input bool enb'0
+    input bool regceb'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_B)) addrb'0
+    output bool[READ_DATA_WIDTH_B] doutb'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_dprom #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     MEMORY_PRIMITIVE: "auto",
+///     CLOCKING_MODE: "common_clock",
+///     ECC_MODE: "no_ecc",
+///     ECC_TYPE: "NONE",
+///     ECC_BIT_RANGE: "[7:0]",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     WAKEUP_TIME: "disable_sleep",
+///     AUTO_SLEEP_TIME: 0,
+///     MESSAGE_CONTROL: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     CASCADE_HEIGHT: 0,
+///     RAM_DECOMP: "auto",
+///     SIM_ASSERT_CHK: 0,
+///     IGNORE_INIT_SYNTH: 0,
+///     READ_DATA_WIDTH_A: DATA_WIDTH,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     READ_RESET_VALUE_A: "0",
+///     READ_LATENCY_A: 2,
+///     RST_MODE_A: "SYNC",
+///     READ_DATA_WIDTH_B: READ_DATA_WIDTH_A,
+///     ADDR_WIDTH_B: $clog2(MEMORY_SIZE/READ_DATA_WIDTH_B,
+///     READ_RESET_VALUE_B: "0",
+///     READ_LATENCY_B: READ_LATENCY_A,
+///     RST_MODE_B: "SYNC"
+/// ) xpm_memory_dprom_inst
+/// 
+/// bool ena
+/// xpm_memory_dprom_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_dprom_inst.addra = addra
+/// bool[READ_DATA_WIDTH_A] douta = xpm_memory_dprom_inst.douta
+/// int#(FROM: 0, TO: ADDR_TO) addrb
+/// xpm_memory_dprom_inst.addrb = addrb
+/// bool[READ_DATA_WIDTH_A] doutb = xpm_memory_dprom_inst.doutb
+/// bool sbiterrb = xpm_memory_dprom_inst.sbiterrb
+/// bool dbiterrb = xpm_memory_dprom_inst.dbiterrb
+/// 
+/// xpm_memory_dprom_inst.rsta = false
+/// xpm_memory_dprom_inst.regcea = true
+/// xpm_memory_dprom_inst.injectsbiterra = false
+/// xpm_memory_dprom_inst.injectdbiterra = false
+/// xpm_memory_dprom_inst.injectsbiterrb = false
+/// xpm_memory_dprom_inst.injectdbiterrb = false
+/// ```
+extern module xpm_memory_dprom #(
+   int MEMORY_SIZE,
+   string MEMORY_PRIMITIVE,
+   string CLOCKING_MODE,
+   string ECC_MODE,
+   string ECC_TYPE,
+   string ECC_BIT_RANGE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   string WAKEUP_TIME,
+   int AUTO_SLEEP_TIME,
+   int MESSAGE_CONTROL,
+   string MEMORY_OPTIMIZATION,
+   int CASCADE_HEIGHT,
+   string RAM_DECOMP,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int IGNORE_INIT_SYNTH,
+   int READ_DATA_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string READ_RESET_VALUE_A,
+   int READ_LATENCY_A,
+   string RST_MODE_A,
+   int READ_DATA_WIDTH_B,
+   int ADDR_WIDTH_B,
+   string READ_RESET_VALUE_B,
+   int READ_LATENCY_B,
+   string RST_MODE_B
+) {
+    /// Clock signal.
+    domain clka
+    input bool rsta'0
+    input bool ena'0
+    input bool regcea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool injectsbiterra'0
+    input bool injectdbiterra'0
+    output bool[READ_DATA_WIDTH_A] douta'0
+    output bool sbiterra'0
+    output bool dbiterra'0
+    input bool rstb'0
+    input bool enb'0
+    input bool regceb'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_B)) addrb'0
+    input bool injectsbiterrb'0
+    input bool injectdbiterrb'0
+    output bool[READ_DATA_WIDTH_B] doutb'0
+    output bool sbiterrb'0
+    output bool dbiterrb'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_sdpram #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     MEMORY_PRIMITIVE: "auto",
+///     CLOCKING_MODE: "common_clock",
+///     ECC_MODE: "no_ecc",
+///     ECC_TYPE: "NONE",
+///     ECC_BIT_RANGE: "[7:0]",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     WAKEUP_TIME: "disable_sleep",
+///     AUTO_SLEEP_TIME: 0,
+///     MESSAGE_CONTROL: 0,
+///     USE_EMBEDDED_CONSTRAINT: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     CASCADE_HEIGHT: 0,
+///     RAM_DECOMP: "auto",
+///     SIM_ASSERT_CHK: 0,
+///     WRITE_PROTECT: 1,
+///     IGNORE_INIT_SYNTH: 0,
+///     WRITE_DATA_WIDTH_A: 32,
+///     BYTE_WRITE_WIDTH_A: WRITE_DATA_WIDTH_A,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     RST_MODE_A: "SYNC",
+///     READ_DATA_WIDTH_B: WRITE_DATA_WIDTH_A,
+///     ADDR_WIDTH_B: $clog2(MEMORY_SIZE/READ_DATA_WIDTH_B,
+///     READ_RESET_VALUE_B: "0",
+///     READ_LATENCY_B: 2,
+///     WRITE_MODE_B: "no_change",
+///     RST_MODE_B: "SYNC",
+///     READ_DATA_WIDTH_A: DATA_WIDTH
+/// ) xpm_memory_sdpram_inst
+/// 
+/// bool ena
+/// xpm_memory_sdpram_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_sdpram_inst.addra = addra
+/// int#(FROM: 0, TO: ADDR_TO) addrb
+/// xpm_memory_sdpram_inst.addrb = addrb
+/// bool[READ_DATA_WIDTH_A] doutb = xpm_memory_sdpram_inst.doutb
+/// bool sbiterrb = xpm_memory_sdpram_inst.sbiterrb
+/// bool dbiterrb = xpm_memory_sdpram_inst.dbiterrb
+/// 
+/// xpm_memory_sdpram_inst.injectsbiterra = false
+/// xpm_memory_sdpram_inst.injectdbiterra = false
+/// ```
+extern module xpm_memory_sdpram #(
+   int MEMORY_SIZE,
+   string MEMORY_PRIMITIVE,
+   string CLOCKING_MODE,
+   string ECC_MODE,
+   string ECC_TYPE,
+   string ECC_BIT_RANGE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   string WAKEUP_TIME,
+   int AUTO_SLEEP_TIME,
+   int MESSAGE_CONTROL,
+   int USE_EMBEDDED_CONSTRAINT,
+   string MEMORY_OPTIMIZATION,
+   int CASCADE_HEIGHT,
+   string RAM_DECOMP,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int WRITE_PROTECT,
+   int IGNORE_INIT_SYNTH,
+   int WRITE_DATA_WIDTH_A,
+   int BYTE_WRITE_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string RST_MODE_A,
+   int READ_DATA_WIDTH_B,
+   int ADDR_WIDTH_B,
+   string READ_RESET_VALUE_B,
+   int READ_LATENCY_B,
+   string WRITE_MODE_B,
+   string RST_MODE_B,
+   int READ_DATA_WIDTH_A
+) {
+    /// Clock signal.
+    domain clka
+    input bool ena'0
+    input bool[(WRITE_DATA_WIDTH_A/BYTE_WRITE_WIDTH_A)] wea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool[WRITE_DATA_WIDTH_A] dina'0
+    input bool injectsbiterra'0
+    input bool injectdbiterra'0
+    input bool rstb'0
+    input bool enb'0
+    input bool regceb'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_B)) addrb'0
+    output bool[READ_DATA_WIDTH_B] doutb'0
+    output bool sbiterrb'0
+    output bool dbiterrb'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_spram #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     MEMORY_PRIMITIVE: "auto",
+///     ECC_MODE: "no_ecc",
+///     ECC_TYPE: "NONE",
+///     ECC_BIT_RANGE: "[7:0]",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     WAKEUP_TIME: "disable_sleep",
+///     AUTO_SLEEP_TIME: 0,
+///     MESSAGE_CONTROL: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     CASCADE_HEIGHT: 0,
+///     RAM_DECOMP: "auto",
+///     SIM_ASSERT_CHK: 0,
+///     WRITE_PROTECT: 1,
+///     IGNORE_INIT_SYNTH: 0,
+///     WRITE_DATA_WIDTH_A: 32,
+///     READ_DATA_WIDTH_A: DATA_WIDTH,
+///     BYTE_WRITE_WIDTH_A: WRITE_DATA_WIDTH_A,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     READ_RESET_VALUE_A: "0",
+///     READ_LATENCY_A: 2,
+///     WRITE_MODE_A: "read_first",
+///     RST_MODE_A: "SYNC"
+/// ) xpm_memory_spram_inst
+/// 
+/// bool ena
+/// xpm_memory_spram_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_spram_inst.addra = addra
+/// bool[READ_DATA_WIDTH_A] douta = xpm_memory_spram_inst.douta
+/// 
+/// xpm_memory_spram_inst.rsta = false
+/// xpm_memory_spram_inst.regcea = true
+/// xpm_memory_spram_inst.injectsbiterra = false
+/// xpm_memory_spram_inst.injectdbiterra = false
+/// ```
+extern module xpm_memory_spram #(
+   int MEMORY_SIZE,
+   string MEMORY_PRIMITIVE,
+   string ECC_MODE,
+   string ECC_TYPE,
+   string ECC_BIT_RANGE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   string WAKEUP_TIME,
+   int AUTO_SLEEP_TIME,
+   int MESSAGE_CONTROL,
+   string MEMORY_OPTIMIZATION,
+   int CASCADE_HEIGHT,
+   string RAM_DECOMP,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int WRITE_PROTECT,
+   int IGNORE_INIT_SYNTH,
+   int WRITE_DATA_WIDTH_A,
+   int READ_DATA_WIDTH_A,
+   int BYTE_WRITE_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string READ_RESET_VALUE_A,
+   int READ_LATENCY_A,
+   string WRITE_MODE_A,
+   string RST_MODE_A
+) {
+    /// Clock signal.
+    domain clka
+    input bool rsta'0
+    input bool ena'0
+    input bool regcea'0
+    input bool[(WRITE_DATA_WIDTH_A/BYTE_WRITE_WIDTH_A)] wea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool[WRITE_DATA_WIDTH_A] dina'0
+    input bool injectsbiterra'0
+    input bool injectdbiterra'0
+    output bool[READ_DATA_WIDTH_A] douta'0
+    output bool sbiterra'0
+    output bool dbiterra'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_sprom #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     MEMORY_PRIMITIVE: "auto",
+///     ECC_MODE: "no_ecc",
+///     ECC_TYPE: "NONE",
+///     ECC_BIT_RANGE: "[7:0]",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     WAKEUP_TIME: "disable_sleep",
+///     AUTO_SLEEP_TIME: 0,
+///     MESSAGE_CONTROL: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     CASCADE_HEIGHT: 0,
+///     RAM_DECOMP: "auto",
+///     SIM_ASSERT_CHK: 0,
+///     IGNORE_INIT_SYNTH: 0,
+///     READ_DATA_WIDTH_A: DATA_WIDTH,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     READ_RESET_VALUE_A: "0",
+///     READ_LATENCY_A: 2,
+///     RST_MODE_A: "SYNC"
+/// ) xpm_memory_sprom_inst
+/// 
+/// bool ena
+/// xpm_memory_sprom_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_sprom_inst.addra = addra
+/// bool[READ_DATA_WIDTH_A] douta = xpm_memory_sprom_inst.douta
+/// 
+/// xpm_memory_sprom_inst.rsta = false
+/// xpm_memory_sprom_inst.regcea = true
+/// xpm_memory_sprom_inst.injectsbiterra = false
+/// xpm_memory_sprom_inst.injectdbiterra = false
+/// ```
+extern module xpm_memory_sprom #(
+   int MEMORY_SIZE,
+   string MEMORY_PRIMITIVE,
+   string ECC_MODE,
+   string ECC_TYPE,
+   string ECC_BIT_RANGE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   string WAKEUP_TIME,
+   int AUTO_SLEEP_TIME,
+   int MESSAGE_CONTROL,
+   string MEMORY_OPTIMIZATION,
+   int CASCADE_HEIGHT,
+   string RAM_DECOMP,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int IGNORE_INIT_SYNTH,
+   int READ_DATA_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string READ_RESET_VALUE_A,
+   int READ_LATENCY_A,
+   string RST_MODE_A
+) {
+    /// Clock signal.
+    domain clka
+    input bool rsta'0
+    input bool ena'0
+    input bool regcea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool injectsbiterra'0
+    input bool injectdbiterra'0
+    output bool[READ_DATA_WIDTH_A] douta'0
+    output bool sbiterra'0
+    output bool dbiterra'0
+}
+
+/// Usage:
+///
+/// ```sus
+/// gen int DATA_WIDTH = 32
+/// gen int ADDR_TO = 64
+/// xpm_memory_tdpram #(
+///     MEMORY_SIZE: DATA_WIDTH * pow2#(E: clog2#(V: ADDR_TO)),
+///     MEMORY_PRIMITIVE: "auto",
+///     CLOCKING_MODE: "common_clock",
+///     ECC_MODE: "no_ecc",
+///     ECC_TYPE: "NONE",
+///     ECC_BIT_RANGE: "[7:0]",
+///     MEMORY_INIT_FILE: "none",
+///     MEMORY_INIT_PARAM: "",
+///     USE_MEM_INIT: 1,
+///     USE_MEM_INIT_MMI: 0,
+///     WAKEUP_TIME: "disable_sleep",
+///     AUTO_SLEEP_TIME: 0,
+///     MESSAGE_CONTROL: 0,
+///     USE_EMBEDDED_CONSTRAINT: 0,
+///     MEMORY_OPTIMIZATION: "true",
+///     CASCADE_HEIGHT: 0,
+///     RAM_DECOMP: "auto",
+///     SIM_ASSERT_CHK: 0,
+///     WRITE_PROTECT: 1,
+///     IGNORE_INIT_SYNTH: 0,
+///     WRITE_DATA_WIDTH_A: 32,
+///     READ_DATA_WIDTH_A: DATA_WIDTH,
+///     BYTE_WRITE_WIDTH_A: WRITE_DATA_WIDTH_A,
+///     ADDR_WIDTH_A: clog2#(V: ADDR_TO),
+///     READ_RESET_VALUE_A: "0",
+///     READ_LATENCY_A: 2,
+///     WRITE_MODE_A: "no_change",
+///     RST_MODE_A: "SYNC",
+///     WRITE_DATA_WIDTH_B: WRITE_DATA_WIDTH_A,
+///     READ_DATA_WIDTH_B: WRITE_DATA_WIDTH_B,
+///     BYTE_WRITE_WIDTH_B: WRITE_DATA_WIDTH_B,
+///     ADDR_WIDTH_B: $clog2(MEMORY_SIZE/WRITE_DATA_WIDTH_B,
+///     READ_RESET_VALUE_B: "0",
+///     READ_LATENCY_B: READ_LATENCY_A,
+///     WRITE_MODE_B: "no_change",
+///     RST_MODE_B: "SYNC"
+/// ) xpm_memory_tdpram_inst
+/// 
+/// bool ena
+/// xpm_memory_tdpram_inst.ena = ena
+/// int#(FROM: 0, TO: ADDR_TO) addra
+/// xpm_memory_tdpram_inst.addra = addra
+/// bool[READ_DATA_WIDTH_A] douta = xpm_memory_tdpram_inst.douta
+/// int#(FROM: 0, TO: ADDR_TO) addrb
+/// xpm_memory_tdpram_inst.addrb = addrb
+/// bool[READ_DATA_WIDTH_A] doutb = xpm_memory_tdpram_inst.doutb
+/// bool sbiterrb = xpm_memory_tdpram_inst.sbiterrb
+/// bool dbiterrb = xpm_memory_tdpram_inst.dbiterrb
+/// 
+/// xpm_memory_tdpram_inst.rsta = false
+/// xpm_memory_tdpram_inst.regcea = true
+/// xpm_memory_tdpram_inst.injectsbiterra = false
+/// xpm_memory_tdpram_inst.injectdbiterra = false
+/// xpm_memory_tdpram_inst.injectsbiterrb = false
+/// xpm_memory_tdpram_inst.injectdbiterrb = false
+/// ```
+extern module xpm_memory_tdpram #(
+   int MEMORY_SIZE,
+   string MEMORY_PRIMITIVE,
+   string CLOCKING_MODE,
+   string ECC_MODE,
+   string ECC_TYPE,
+   string ECC_BIT_RANGE,
+   string MEMORY_INIT_FILE,
+   string MEMORY_INIT_PARAM,
+   int USE_MEM_INIT,
+   int USE_MEM_INIT_MMI,
+   string WAKEUP_TIME,
+   int AUTO_SLEEP_TIME,
+   int MESSAGE_CONTROL,
+   int USE_EMBEDDED_CONSTRAINT,
+   string MEMORY_OPTIMIZATION,
+   int CASCADE_HEIGHT,
+   string RAM_DECOMP,
+   int SIM_ASSERT_CHK,   /// 0=disable simulation messages, 1=enable simulation messages
+   int WRITE_PROTECT,
+   int IGNORE_INIT_SYNTH,
+   int WRITE_DATA_WIDTH_A,
+   int READ_DATA_WIDTH_A,
+   int BYTE_WRITE_WIDTH_A,
+   int ADDR_WIDTH_A,
+   string READ_RESET_VALUE_A,
+   int READ_LATENCY_A,
+   string WRITE_MODE_A,
+   string RST_MODE_A,
+   int WRITE_DATA_WIDTH_B,
+   int READ_DATA_WIDTH_B,
+   int BYTE_WRITE_WIDTH_B,
+   int ADDR_WIDTH_B,
+   string READ_RESET_VALUE_B,
+   int READ_LATENCY_B,
+   string WRITE_MODE_B,
+   string RST_MODE_B
+) {
+    /// Clock signal.
+    domain clka
+    input bool rsta'0
+    input bool ena'0
+    input bool regcea'0
+    input bool[(WRITE_DATA_WIDTH_A/BYTE_WRITE_WIDTH_A)] wea'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_A)) addra'0
+    input bool[WRITE_DATA_WIDTH_A] dina'0
+    input bool injectsbiterra'0
+    input bool injectdbiterra'0
+    output bool[READ_DATA_WIDTH_A] douta'0
+    output bool sbiterra'0
+    output bool dbiterra'0
+    input bool rstb'0
+    input bool enb'0
+    input bool regceb'0
+    input bool[(WRITE_DATA_WIDTH_B/BYTE_WRITE_WIDTH_B)] web'0
+    input int#(FROM: 0, TO: pow2#(E: ADDR_WIDTH_B)) addrb'0
+    input bool[WRITE_DATA_WIDTH_B] dinb'0
+    input bool injectsbiterrb'0
+    input bool injectdbiterrb'0
+    output bool[READ_DATA_WIDTH_B] doutb'0
+    output bool sbiterrb'0
+    output bool dbiterrb'0
+}
